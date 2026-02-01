@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mayan Quest: Legacy of the Ancients</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Lora:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --stone: #4a3f35;
+            --jade: #1a5e4a;
+            --gold: #d4af37;
+            --terracotta: #c85a3e;
+            --earth: #8b7355;
+            --dark: #1a1410;
+            --light: #f5e6d3;
+        }
+
+        body {
+            font-family: 'Lora', serif;
+            background: linear-gradient(135deg, var(--dark) 0%, var(--stone) 50%, var(--earth) 100%);
+            color: var(--light);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,.05) 2px, rgba(0,0,0,.05) 4px),
+                repeating-linear-gradient(90deg, transparent, transparent 2px, rgba(0,0,0,.05) 2px, rgba(0,0,0,.05) 4px);
+            opacity: 0.3;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .container {
+            position: relative;
+            z-index: 2;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .title {
+            font-family: 'Cinzel', serif;
+            font-size: clamp(2.5rem, 8vw, 5rem);
+            text-align: center;
+            margin-bottom: 20px;
+            color: var(--gold);
+            text-shadow: 3px 3px 0 var(--terracotta), 6px 6px 20px rgba(0,0,0,0.5);
+            letter-spacing: 4px;
+            animation: fadeInDown 1s ease-out;
+        }
+
+        .subtitle {
+            text-align: center;
+            font-size: 1.3rem;
+            margin-bottom: 50px;
+            color: var(--light);
+            opacity: 0.9;
+            animation: fadeIn 1.5s ease-out;
+        }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .game-screen {
+            display: none;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        .game-screen.active {
+            display: block;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .start-screen {
+            background: linear-gradient(135deg, rgba(26, 94, 74, 0.3), rgba(200, 90, 62, 0.3));
+            border: 4px solid var(--gold);
+            border-radius: 20px;
+            padding: 60px 40px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5), inset 0 0 40px rgba(212, 175, 55, 0.1);
+        }
+
+        .start-screen h2 {
+            font-family: 'Cinzel', serif;
+            font-size: 2rem;
+            color: var(--gold);
+            margin-bottom: 30px;
+        }
+
+        .start-screen p {
+            font-size: 1.2rem;
+            line-height: 1.8;
+            margin-bottom: 40px;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .btn {
+            font-family: 'Cinzel', serif;
+            background: linear-gradient(135deg, var(--gold), var(--terracotta));
+            border: 3px solid var(--dark);
+            color: var(--dark);
+            padding: 18px 45px;
+            font-size: 1.3rem;
+            font-weight: 700;
+            cursor: pointer;
+            border-radius: 10px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 12px 35px rgba(212, 175, 55, 0.6);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .challenge-card {
+            background: linear-gradient(135deg, rgba(26, 30, 16, 0.9), rgba(74, 63, 53, 0.9));
+            border: 4px solid var(--jade);
+            border-radius: 15px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 15px 50px rgba(0,0,0,0.6);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .challenge-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: repeating-linear-gradient(
+                45deg,
+                transparent,
+                transparent 10px,
+                rgba(212, 175, 55, 0.03) 10px,
+                rgba(212, 175, 55, 0.03) 20px
+            );
+            animation: rotate 20s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .challenge-card > * {
+            position: relative;
+            z-index: 1;
+        }
+
+        .challenge-title {
+            font-family: 'Cinzel', serif;
+            font-size: 2rem;
+            color: var(--gold);
+            margin-bottom: 25px;
+            text-align: center;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .challenge-description {
+            font-size: 1.15rem;
+            line-height: 1.8;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .option-btn {
+            font-family: 'Lora', serif;
+            background: linear-gradient(135deg, var(--jade), var(--earth));
+            border: 3px solid var(--gold);
+            color: var(--light);
+            padding: 20px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            text-align: left;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .option-btn::before {
+            content: '●';
+            position: absolute;
+            left: 15px;
+            font-size: 1.5rem;
+            color: var(--gold);
+            transition: transform 0.3s ease;
+        }
+
+        .option-btn:hover {
+            transform: translateX(5px);
+            box-shadow: 0 8px 25px rgba(212, 175, 55, 0.4);
+            border-color: var(--terracotta);
+        }
+
+        .option-btn:hover::before {
+            transform: translateX(5px);
+        }
+
+        .score-display {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(26, 20, 16, 0.9);
+            border: 3px solid var(--gold);
+            border-radius: 15px;
+            padding: 20px 30px;
+            font-family: 'Cinzel', serif;
+            font-size: 1.4rem;
+            color: var(--gold);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            z-index: 100;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .feedback {
+            background: linear-gradient(135deg, rgba(212, 175, 55, 0.2), rgba(200, 90, 62, 0.2));
+            border-left: 6px solid var(--gold);
+            padding: 25px;
+            margin: 25px 0;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            line-height: 1.6;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+        }
+
+        .feedback.correct {
+            border-left-color: var(--jade);
+            background: linear-gradient(135deg, rgba(26, 94, 74, 0.3), rgba(139, 115, 85, 0.2));
+        }
+
+        .feedback.incorrect {
+            border-left-color: var(--terracotta);
+            background: linear-gradient(135deg, rgba(200, 90, 62, 0.3), rgba(139, 115, 85, 0.2));
+        }
+
+        .final-screen {
+            background: linear-gradient(135deg, rgba(26, 94, 74, 0.4), rgba(212, 175, 55, 0.3));
+            border: 5px solid var(--gold);
+            border-radius: 20px;
+            padding: 60px 40px;
+            text-align: center;
+            box-shadow: 0 25px 70px rgba(0,0,0,0.6);
+        }
+
+        .final-screen h2 {
+            font-family: 'Cinzel', serif;
+            font-size: 3rem;
+            color: var(--gold);
+            margin-bottom: 30px;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.5);
+        }
+
+        .final-score {
+            font-size: 4rem;
+            font-family: 'Cinzel', serif;
+            color: var(--terracotta);
+            margin: 30px 0;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .achievement {
+            background: rgba(212, 175, 55, 0.2);
+            border: 2px solid var(--gold);
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px auto;
+            max-width: 600px;
+            font-size: 1.2rem;
+        }
+
+        .mayan-number {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            margin: 0 10px;
+            font-size: 2rem;
+        }
+
+        .dot { 
+            width: 12px; 
+            height: 12px; 
+            background: var(--gold); 
+            border-radius: 50%; 
+            display: inline-block;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+        }
+        
+        .line { 
+            width: 40px; 
+            height: 8px; 
+            background: var(--gold); 
+            border-radius: 2px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+        }
+
+        .glyph-decoration {
+            text-align: center;
+            font-size: 3rem;
+            color: var(--gold);
+            opacity: 0.3;
+            margin: 30px 0;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @media (max-width: 768px) {
+            .title {
+                font-size: 2rem;
+            }
+            
+            .options {
+                grid-template-columns: 1fr;
+            }
+            
+            .score-display {
+                top: 10px;
+                right: 10px;
+                padding: 15px 20px;
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="title">MAYAN QUEST</h1>
+        <p class="subtitle">Journey Through the Legacy of the Ancients</p>
+
+        <div class="score-display">
+            <div>Sacred Points: <span id="score">0</span></div>
+        </div>
+
+        <!-- Start Screen -->
+        <div id="start-screen" class="game-screen active">
+            <div class="start-screen">
+                <div class="glyph-decoration">◈ ◆ ◈</div>
+                <h2>Welcome, Time Traveler!</h2>
+                <p>The ancient Mayans were brilliant innovators who gave the world mathematics, chocolate, agriculture, and the legendary game of Pok-A-Tok. Now it's your turn to prove yourself worthy of their legacy!</p>
+                <p>Journey through five sacred challenges testing your knowledge of Mayan contributions to civilization. Will you earn enough sacred points to be declared a Mayan Master?</p>
+                <div class="glyph-decoration">◈ ◆ ◈</div>
+                <button class="btn" onclick="startGame()">Begin Your Quest</button>
+            </div>
+        </div>
+
+        <!-- Challenge Screens -->
+        <div id="challenge-screen" class="game-screen">
+            <div class="challenge-card">
+                <h2 class="challenge-title" id="challenge-title"></h2>
+                <p class="challenge-description" id="challenge-description"></p>
+                <div class="options" id="options"></div>
+                <div id="feedback" class="feedback" style="display: none;"></div>
+            </div>
+        </div>
+
+        <!-- Final Screen -->
+        <div id="final-screen" class="game-screen">
+            <div class="final-screen">
+                <div class="glyph-decoration">◈ ◆ ◈ ◆ ◈</div>
+                <h2 id="final-title"></h2>
+                <div class="final-score" id="final-score"></div>
+                <div class="achievement" id="achievement"></div>
+                <p id="final-message" style="font-size: 1.2rem; margin: 30px 0; line-height: 1.8;"></p>
+                <div class="glyph-decoration">◈ ◆ ◈ ◆ ◈</div>
+                <button class="btn" onclick="restartGame()">Quest Again</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentChallenge = 0;
+        let score = 0;
+
+        const challenges = [
+            {
+                title: "The Sacred Zero",
+                description: "You discover ancient stone tablets showing Mayan mathematics. The Mayans invented something crucial to modern math. What symbol represents zero in the Mayan number system?",
+                options: [
+                    { text: "A circle ○", correct: false },
+                    { text: "A symbol like a loaf of bread 🥖", correct: true },
+                    { text: "An empty space", correct: false },
+                    { text: "A crossed line ✕", correct: false }
+                ],
+                feedback: {
+                    correct: "Brilliant! The Mayans used a shell or bread-shaped symbol for zero - a revolutionary mathematical concept that made complex calculations possible!",
+                    incorrect: "Not quite! The Mayans used a shell or bread-shaped symbol for zero. They were mathematical geniuses who invented this concept independently!"
+                }
+            },
+            {
+                title: "The Chocolate Discovery",
+                description: "A Mayan farmer shows you their prized crop - the source of one of the world's favorite treats! What did the Mayans give us that billions enjoy today?",
+                options: [
+                    { text: "Vanilla ice cream", correct: false },
+                    { text: "Chocolate from cacao beans", correct: true },
+                    { text: "Sugar cane candy", correct: false },
+                    { text: "Caramel sauce", correct: false }
+                ],
+                feedback: {
+                    correct: "Sweet success! The Mayans cultivated cacao and created chocolate drinks. Without them, no chocolate bars, no hot cocoa, no chocolate chip cookies!",
+                    incorrect: "Oops! The Mayans gave us CHOCOLATE from cacao beans. They were the original chocolatiers of the ancient world!"
+                }
+            },
+            {
+                title: "Pok-A-Tok Tournament",
+                description: "You're challenged to a game of Pok-A-Tok! This intense sport had serious stakes. What happened to the losing team?",
+                options: [
+                    { text: "They had to clean the temple", correct: false },
+                    { text: "They were banned from playing", correct: false },
+                    { text: "They were sacrificed to the gods", correct: true },
+                    { text: "They became referees", correct: false }
+                ],
+                feedback: {
+                    correct: "Intense! Losing at Pok-A-Tok could mean sacrifice to the Mayan gods. Talk about high-pressure sports! This game could end wars or settle disputes.",
+                    incorrect: "Think bigger - and scarier! Losers were sometimes sacrificed to the gods. Pok-A-Tok was no casual game!"
+                }
+            },
+            {
+                title: "The Calendar Prophecy",
+                description: "You examine the intricate Mayan calendar system. They made incredibly accurate astronomical calculations. What year did they famously predict would be significant?",
+                options: [
+                    { text: "2000 (Y2K)", correct: false },
+                    { text: "2012 (end of a calendar cycle)", correct: true },
+                    { text: "1999", correct: false },
+                    { text: "2020", correct: false }
+                ],
+                feedback: {
+                    correct: "Correct! The Mayan calendar predicted 2012 would mark the end of a major cycle (not the world!). Their calendar system was incredibly sophisticated and accurate.",
+                    incorrect: "It was 2012! The Mayans' advanced calendar showed 2012 as the end of a long count cycle, which some misinterpreted as doomsday."
+                }
+            },
+            {
+                title: "Masters of Agriculture",
+                description: "The Mayans built incredible farms without modern machinery. What technique helped them farm on hillsides and maximize their land?",
+                options: [
+                    { text: "Building terraces and using slash-and-burn", correct: true },
+                    { text: "Importing soil from other regions", correct: false },
+                    { text: "Growing crops in pottery only", correct: false },
+                    { text: "Using only flat land near rivers", correct: false }
+                ],
+                feedback: {
+                    correct: "Excellent! The Mayans used terracing, slash-and-burn techniques, and cultivated wetlands. They grew maize, beans, and squash with just stone tools!",
+                    incorrect: "The Mayans were masters of terracing hillsides and slash-and-burn agriculture! They farmed difficult terrain with impressive water management systems."
+                }
+            }
+        ];
+
+        function startGame() {
+            score = 0;
+            currentChallenge = 0;
+            updateScore();
+            showScreen('challenge-screen');
+            loadChallenge();
+        }
+
+        function showScreen(screenId) {
+            document.querySelectorAll('.game-screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        function loadChallenge() {
+            if (currentChallenge >= challenges.length) {
+                showFinalScreen();
+                return;
+            }
+
+            const challenge = challenges[currentChallenge];
+            document.getElementById('challenge-title').textContent = challenge.title;
+            document.getElementById('challenge-description').textContent = challenge.description;
+            
+            const optionsContainer = document.getElementById('options');
+            optionsContainer.innerHTML = '';
+            
+            const feedbackElement = document.getElementById('feedback');
+            feedbackElement.style.display = 'none';
+
+            challenge.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.className = 'option-btn';
+                button.textContent = option.text;
+                button.style.paddingLeft = '50px';
+                button.onclick = () => selectAnswer(option.correct, challenge.feedback);
+                optionsContainer.appendChild(button);
+            });
+        }
+
+        function selectAnswer(isCorrect, feedback) {
+            const feedbackElement = document.getElementById('feedback');
+            const optionButtons = document.querySelectorAll('.option-btn');
+            
+            optionButtons.forEach(btn => btn.disabled = true);
+
+            if (isCorrect) {
+                score += 20;
+                updateScore();
+                feedbackElement.className = 'feedback correct';
+                feedbackElement.innerHTML = `<strong>✓ Correct!</strong> ${feedback.correct}`;
+            } else {
+                feedbackElement.className = 'feedback incorrect';
+                feedbackElement.innerHTML = `<strong>✗ Not Quite!</strong> ${feedback.incorrect}`;
+            }
+
+            feedbackElement.style.display = 'block';
+
+            setTimeout(() => {
+                currentChallenge++;
+                loadChallenge();
+            }, 4000);
+        }
+
+        function updateScore() {
+            document.getElementById('score').textContent = score;
+        }
+
+        function showFinalScreen() {
+            showScreen('final-screen');
+            
+            const finalTitle = document.getElementById('final-title');
+            const finalScore = document.getElementById('final-score');
+            const achievement = document.getElementById('achievement');
+            const finalMessage = document.getElementById('final-message');
+
+            finalScore.textContent = `${score} / 100`;
+
+            let title, achievementText, message;
+
+            if (score === 100) {
+                title = "SUPREME MAYAN MASTER!";
+                achievementText = "🏆 Perfect Score - Kukulkan's Blessing 🏆";
+                message = "Incredible! You've achieved a perfect score worthy of the greatest Mayan scholars. The ancient civilization would be proud - you truly understand their remarkable contributions to mathematics, agriculture, sports, and culture!";
+            } else if (score >= 80) {
+                title = "Honored Mayan Scholar!";
+                achievementText = "⭐ Elite Knowledge - Temple Keeper ⭐";
+                message = "Outstanding work! You've demonstrated excellent knowledge of Mayan achievements. From chocolate to the number zero, you've shown you appreciate their brilliant innovations!";
+            } else if (score >= 60) {
+                title = "Mayan Apprentice!";
+                achievementText = "◆ Good Progress - Calendar Student ◆";
+                message = "Well done! You're learning the ways of the Mayans. Keep exploring their amazing contributions - there's still more to discover about this fascinating civilization!";
+            } else {
+                title = "Beginning Explorer";
+                achievementText = "◈ First Steps - Novice Traveler ◈";
+                message = "Every expert was once a beginner! The Mayans gave us so much - from chocolate and advanced mathematics to incredible sports and farming techniques. Try again to deepen your knowledge!";
+            }
+
+            finalTitle.textContent = title;
+            achievement.textContent = achievementText;
+            finalMessage.textContent = message;
+        }
+
+        function restartGame() {
+            score = 0;
+            currentChallenge = 0;
+            updateScore();
+            showScreen('start-screen');
+        }
+    </script>
+</body>
+</html>
