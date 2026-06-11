@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Horologium — An Isochronic Atlas</title>
+<meta name="description" content="How far is everywhere? Door-to-door travel time from the world's great cities, by foot, road, rail and air — drawn as glowing isochrone contours on a hand-built world map.">
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='80' font-size='80'>🕰</text></svg>">
+</head>
+<body>
+
+<div id="stage">
+  <canvas id="base"></canvas>
+  <canvas id="map"></canvas>
+  <canvas id="overlay"></canvas>
+</div>
+
+<header id="cartouche">
+  <h1>HOROLOGIUM</h1>
+  <div id="subtitle">An isochronic atlas — how far is everywhere?</div>
+</header>
+
+<aside id="panel">
+  <section id="picker" class="card">
+    <h3>Origin</h3>
+    <input id="city-search" type="text" placeholder="Search cities…" autocomplete="off">
+    <div id="city-list"></div>
+  </section>
+
+  <section id="modes" class="card">
+    <h3>Modes of travel</h3>
+    <div class="mode-row">
+      <label><input type="checkbox" id="toggle-flights" checked> ✈ &nbsp;Aviation</label>
+    </div>
+    <div class="mode-row">
+      <label><input type="checkbox" id="toggle-rail" checked> 🚄 &nbsp;Express rail</label>
+    </div>
+    <div class="mode-row">
+      <label><input type="checkbox" id="toggle-ground" checked> 🚗 &nbsp;Roads &amp; ferries</label>
+    </div>
+    <button id="btn-1914">1914 mode</button>
+  </section>
+
+  <section id="legend-card" class="card">
+    <div id="legend"></div>
+  </section>
+
+  <section id="stats-card" class="card">
+    <div id="stats"></div>
+  </section>
+</aside>
+
+<div id="tooltip"></div>
+<div id="computing">charting the hours…</div>
+
+<footer id="colophon">
+  <span class="note">After Bartholomew’s isochronic chart of 1914.</span><br>
+  Times are door-to-door estimates from real schedules &amp; calibrated models —
+  flights, express rail, roads, ferries, and the walk in between.
+  Hover anywhere for the route. See README for sources.
+</footer>
+
+<script src="js/geo.js"></script>
+<script src="js/data.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/projection.js"></script>
+<script src="js/render.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+test/*.bmp
+test/crop-*.png
+test/iso-*.png
+test/terrain.png
+test/shot-tokyo.png
+test/shot-1914.png
